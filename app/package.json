@@ -1,0 +1,9 @@
+{
+  "name": "p-evo",
+  "productName": "P-Evo",
+  "version": "1.0.0",
+  "description": "P-Evo — kişisel gelişim ve alışkanlık takibi",
+  "main": "main.js",
+  "author": "OUZ",
+  "license": "UNLICENSED"
+}

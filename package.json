@@ -1,0 +1,25 @@
+{
+  "name": "p-evo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "P-Evo — kişisel gelişim ve alışkanlık takibi (Windows masaüstü uygulaması)",
+  "author": "OUZ",
+  "scripts": {
+    "start": "electron app",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.ouz.pevo",
+    "productName": "P-Evo",
+    "copyright": "OUZ",
+    "directories": { "app": "app", "output": "dist", "buildResources": "build" },
+    "electronLanguages": ["tr", "en-US"],
+    "asar": true,
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "build/icon.ico" },
+    "portable": { "artifactName": "P-Evo.exe", "unpackDirName": "P-Evo" }
+  }
+}
