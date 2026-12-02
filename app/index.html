@@ -182,12 +182,14 @@ details{border-top:1px solid rgba(255,255,255,.12);padding:10px 0}summary{cursor
 .ncard[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
 .ncard b{font-size:15px;font-weight:600;display:flex;gap:6px;align-items:center}.ncard p{margin:0;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nmeta{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--mute)}
-.ned{min-height:560px;display:flex;flex-direction:column;gap:12px}
+.ned{min-height:max(560px,calc(100vh - 210px));display:flex;flex-direction:column;gap:12px}
+.lib.wide{grid-template-columns:minmax(0,1fr)}.lib.wide>.lside,.lib.wide>section{display:none}.lib.wide>#ned{grid-column:1/-1}.lib.wide .ned{max-width:1000px;margin:0 auto;width:100%}
+.crumb{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
 .ntitle{border:0!important;background:transparent!important;padding:0!important;font:600 26px 'Space Grotesk',sans-serif!important;color:var(--ink)}
 .ntools{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:4px;background:var(--soft);border-radius:11px}
 .ntools button{min-height:34px;padding:0 11px;border:0;border-radius:8px;background:transparent;font-size:13px;font-weight:600;color:var(--ink)}.ntools button:hover{background:var(--card)}
-#nbody{min-height:380px;flex:1;font:15px/1.65 Inter,system-ui,sans-serif;resize:vertical}
-.nview{font-size:15px;line-height:1.65;min-height:380px;overflow-wrap:anywhere}
+#nbody{min-height:max(380px,calc(100vh - 430px));flex:1;font:16px/1.7 Inter,system-ui,sans-serif;resize:vertical;padding:14px 16px}
+.nview{font-size:16px;line-height:1.7;min-height:max(380px,calc(100vh - 380px));overflow-wrap:anywhere}
 .nview h3{font:600 20px 'Space Grotesk',sans-serif;margin:14px 0 6px}.nview h4{font:600 17px 'Space Grotesk',sans-serif;margin:12px 0 4px}
 .nview p{margin:0 0 4px}.nview .sp{height:10px}.nview .li{padding-left:18px;position:relative;margin-bottom:3px}.nview .li::before{content:'';position:absolute;left:5px;top:.7em;width:5px;height:5px;border-radius:9px;background:var(--mute)}
 .todo{display:flex;align-items:flex-start;gap:10px;padding:4px 0;cursor:pointer}.todo input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--acc2);flex:none;cursor:pointer}
@@ -261,7 +263,7 @@ const DEF=()=>({v:1,focus:'beden',areas:[mkA('beden','Beden','#0F766E','Uyku, ha
 habits:[mkH('Uyanınca bir bardak su + 10 dk esneme','beden','sabah'),mkH('Günün 3 önemli işini yaz','duzen','sabah'),mkH('Yürüyüş','beden','gun','count',20,'dk'),mkH('Kitap oku','zihin','aksam','count',10,'sayfa'),mkH('3 cümlelik günlük yaz','duygu','aksam'),mkH('Yatmadan önce 30 dk ekransız','beden','aksam')]});
 
 let C=null,D={},W={},view='bugun',cur=TODAY(),selArea=null,period=7,prompt=0,draft='',jtag='',search='',showN=20;
-let L=null,lt='',lc='',ln='',nMode='view',nSearch='';
+let L=null,lt='',lc='',ln='',nMode='view',nSearch='',nWide=false;
 let lastPct=null,justId=null,enter=true,barAnim=false,rv=null,rvWk='',wfocus='';
 
 /* ---------- saklama (bilgisayardaki dosya) ---------- */
@@ -458,7 +460,9 @@ function noteListHTML(){const t=topicOf(lt);if(!t)return'';const ns=visNotes();
 function editorHTML(){const n=noteOf(ln),t=topicOf(lt);
   if(!n||!t||n.topic!==lt)return`<div class="card ned" style="align-items:center;justify-content:center;text-align:center;color:var(--mute)"><b class="disp" style="font-size:18px;color:var(--ink)">Bir not seç</b><span>ya da bu konuda yeni bir not başlat.</span><button class="btn acc" data-act="newnote" style="margin-top:6px">${I.plus}Yeni not</button></div>`;
   const ed=nMode==='edit';
-  return`<div class="card ned" style="--c:${col(t.color)}"><div style="display:flex;gap:6px;align-items:center"><input id="ntitle" class="ntitle" type="text" maxlength="120" placeholder="Başlık" value="${esc(n.title)}" aria-label="Not başlığı" style="flex:1">
+  const cc=t.cats.find(x=>x.id===n.cat);
+  return`<div class="card ned" style="--c:${col(t.color)}">${nWide?`<div class="crumb"><i class="tdot"></i>${esc(t.name)}${cc?' › '+esc(cc.name):''}</div>`:''}<div style="display:flex;gap:6px;align-items:center"><input id="ntitle" class="ntitle" type="text" maxlength="120" placeholder="Başlık" value="${esc(n.title)}" aria-label="Not başlığı" style="flex:1">
+  <button class="icon-btn" data-act="nwide" aria-pressed="${nWide}" aria-label="${nWide?'Normal görünüm':'Geniş görünüm'}" title="${nWide?'Normal görünüm (Esc)':'Geniş görünüm'}">${nWide?sv('<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',17):sv('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',17)}</button>
   <button class="icon-btn${n.pinned?' pin':''}" data-act="npin" aria-pressed="${!!n.pinned}" aria-label="${n.pinned?'Sabitlemeyi kaldır':'Sabitle'}" title="${n.pinned?'Sabitlemeyi kaldır':'Sabitle'}">${sv('<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>',17)}</button>
   <button class="icon-btn del" data-act="delnote" aria-label="Notu sil" title="Sil">${I.trash}</button></div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="ncat" style="width:auto;min-width:150px;font-size:14px;padding:7px 10px" aria-label="Kategori"><option value="">Kategorisiz</option>${t.cats.map(c=>`<option value="${esc(c.id)}"${c.id===n.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
@@ -480,7 +484,7 @@ function vLib(){
   const mid=`<section><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="tdot" style="--c:${col(t.color)};width:12px;height:12px"></span><h2 class="disp" style="margin:0;font-size:20px;flex:1">${esc(t.name)}</h2><button class="icon-btn" data-act="edittopic" aria-label="Konuyu düzenle" title="Konuyu düzenle">${I.edit}</button></div>
   <div style="display:flex;gap:8px;margin-bottom:10px"><input type="search" id="nsearch" placeholder="Bu konuda ara" value="${esc(nSearch)}" aria-label="Notlarda ara"><button class="btn acc" data-act="newnote" aria-label="Yeni not" title="Yeni not" style="padding:0 14px">${I.plus}</button></div>
   <div class="nlist" id="nlist">${noteListHTML()}</div></section>`;
-  return head+`<div class="lib">${side}${mid}<div id="ned">${editorHTML()}</div></div>`}
+  if(!noteOf(ln))nWide=false;return head+`<div class="lib${nWide?' wide':''}">${side}${mid}<div id="ned">${editorHTML()}</div></div>`}
 function thumbsHTML(n){const im=noteImgs(n);return im.map(x=>`<span class="nthumb"><img src="pevo-img://img/${x}" alt="" data-act="nimgview" data-n="${x}"><button type="button" data-act="nimgdel" data-n="${x}" aria-label="Resmi kaldır" title="Kaldır">×</button></span>`).join('')+`<span class="imghint">${im.length?'':'Resim eklemek için: Resim düğmesi, sürükle-bırak ya da Ctrl+V'}</span>`}
 function galHTML(n){const im=noteImgs(n);return im.length?`<div class="ngal${im.length===1?' one':''}">${im.map(x=>`<img src="pevo-img://img/${x}" alt="" loading="lazy" data-act="nimgview" data-n="${x}">`).join('')}</div>`:''}
 async function prepImage(f){const T={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp'};let ext=T[f.type];if(!ext)throw new Error('type');let blob=f;
@@ -591,7 +595,7 @@ document.addEventListener('click',e=>{
     case'calnav':calM=new Date(calM.getFullYear(),calM.getMonth()+(+t.dataset.d),1);$('#calwrap').innerHTML=calHTML();break;
     case'calpick':closeModal();gotoDay(t.dataset.k);break;
     case'gotoday':gotoDay(t.dataset.k);break;
-    case'topic':if(lt!==id){lt=id;lc='';ln='';nSearch=''}render();break;
+    case'topic':if(lt!==id){lt=id;lc='';ln='';nSearch='';nWide=false}render();break;
     case'cat':lc=id;render();break;
     case'newtopic':topicModal();break;case'edittopic':topicModal(lt);break;
     case'newcat':catModal();break;case'editcat':catModal(id);break;
@@ -603,6 +607,7 @@ document.addEventListener('click',e=>{
     case'npin':{const n=noteOf(ln);if(!n)break;n.pinned=!n.pinned;mark();refreshList();$('#ned').innerHTML=editorHTML();break}
     case'delnote':{const n=noteOf(ln);if(!n)break;confirmBox('Not silinsin mi?',`“${esc(n.title||'Başlıksız not')}” kalıcı olarak silinecek.`,'Sil',()=>{const im=noteImgs(n);L.notes=L.notes.filter(x=>x.id!==n.id);const used=new Set(L.notes.flatMap(x=>noteImgs(x)));const gone=im.filter(x=>!used.has(x));if(gone.length&&A&&A.deleteImages)A.deleteImages(gone).catch(()=>{});ln='';mark();render();toast('Not silindi')});break}
     case'nfmt':fmt(t.dataset.f);break;
+    case'nwide':{nWide=!nWide;const ta=$('#nbody'),pos=ta?ta.selectionStart:null;render();window.scrollTo({top:0});const t2=$('#nbody');if(t2&&pos!=null){t2.focus();t2.setSelectionRange(pos,pos)}break}
     case'nimg':{const f=$('#nimgfile');f&&f.click();break}
     case'nimgdel':{const n=noteOf(ln),nm=t.dataset.n;if(!n)break;n.images=(n.images||[]).filter(x=>x!==nm);n.body=(n.body||'').split('\n').filter(x=>!x.includes('(resim:'+nm+')')).join('\n');touchNote();refreshList();const used=new Set(L.notes.flatMap(x=>noteImgs(x)));if(!used.has(nm)&&A&&A.deleteImages)A.deleteImages([nm]).catch(()=>{});const th=$('#nthumbs');if(th)th.innerHTML=thumbsHTML(n);toast('Resim kaldırıldı');break}
     case'nimgview':{const nm=t.dataset.n;if(!/^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp)$/.test(nm||''))break;openModal(`<img src="pevo-img://img/${nm}" alt="" style="display:block;max-width:100%;max-height:72vh;margin:0 auto;border-radius:12px"><div class="mrow"><span style="flex:1"></span><button type="button" class="btn" data-act="close">Kapat</button></div>`,()=>{},true);break}
@@ -637,7 +642,7 @@ document.addEventListener('keydown',e=>{const ta=e.target;if(ta.id!=='nbody'||e.
 $('#modal').addEventListener('submit',e=>{e.preventDefault();onSubmit&&onSubmit(new FormData(e.target))});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.target.id==='ntitle'&&e.key==='Enter'){e.preventDefault();if(nMode!=='edit'){nMode='edit';$('#ned').innerHTML=editorHTML()}const b=$('#nbody');b&&b.focus()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('open'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#modal').classList.contains('open'))closeModal();else if(view==='kutuphane'&&nWide){nWide=false;render()}});
 document.addEventListener('paste',e=>{if(view!=='kutuphane'||!noteOf(ln))return;const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;if(!e.target.closest||!e.target.closest('.ned'))return;e.preventDefault();addImages(fs)});
 document.addEventListener('dragover',e=>{const ned=e.target.closest&&e.target.closest('.ned');if(ned&&noteOf(ln)&&[...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files')){e.preventDefault();ned.classList.add('drag')}});
 document.addEventListener('dragleave',e=>{const ned=e.target.closest&&e.target.closest('.ned');if(ned&&!ned.contains(e.relatedTarget))ned.classList.remove('drag')});
