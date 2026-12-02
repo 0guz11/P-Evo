@@ -9,7 +9,7 @@
 - **Bugün:** Alışkanlıklar sabah, gün içi ve akşam diye gruplanır. Bir alışkanlık "yaptım / yapmadım" tikiyle ya da sayıyla (sayfa, dakika gibi) kaydedilir. Seriler, enerji ve ruh hali puanları ve o günün yazısı da bu ekranda. Takvimden ya da oklarla geçmiş günlere gidilebilir.
 - **Alanlar:** Beden, Zihin, Düzen, Finans gibi geliştirmek istediğin alanlar. Her alanın hedefi ve alışkanlıkları burada.
 - **İlerleme:** Son 24 haftanın günlük ısı haritası, haftalık tablo, alanların dengesi ve tamamlama oranları.
-- **Kütüphane:** Konu → Kategori → Not yapısında notlar. Başlık, kalın yazı, madde ve tik atılabilir yapılacaklar. Resimler yazının arasına, imlecin olduğu yere eklenir; her resmin kendi açıklaması ve boyutu (küçük / orta / tam) olur. Geniş görünümle not tüm ekranı kaplar.
+- **Kütüphane:** Konu → Kategori → Not yapısında notlar. Başlık, kalın yazı, madde ve tik atılabilir yapılacaklar. Resimler yazının arasına, imlecin olduğu yere eklenir; her resmin kendi açıklaması ve boyutu (küçük / orta / tam) olur. Geniş görünümle not tüm ekranı kaplar. Resimler yakınlaştırılabilir, sürüklenebilir ve tam ekran açılabilir.
 - **Haftalık değerlendirme:** Haftanın sonunda üç kısa soru ve gelecek haftanın odak alanı. Tüm haftalar arşivde saklanır.
 - **Açık ve koyu tema**, tik atınca küçük animasyonlar, gün tamamlanınca konfeti.
 
