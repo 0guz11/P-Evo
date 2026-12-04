@@ -9,7 +9,7 @@
 - **Bugün:** Alışkanlıklar sabah, gün içi ve akşam diye gruplanır. Bir alışkanlık "yaptım / yapmadım" tikiyle ya da sayıyla (sayfa, dakika gibi) kaydedilir. Seriler, enerji ve ruh hali puanları ve o günün yazısı da bu ekranda. Takvimden ya da oklarla geçmiş günlere gidilebilir.
 - **Alanlar:** Beden, Zihin, Düzen, Finans gibi geliştirmek istediğin alanlar. Her alanın hedefi ve alışkanlıkları burada.
 - **İlerleme:** Son 24 haftanın günlük ısı haritası, haftalık tablo, alanların dengesi ve tamamlama oranları.
-- **Kütüphane:** Konu → Kategori → Not yapısında notlar. Başlık, kalın yazı, madde ve tik atılabilir yapılacaklar. Resimler yazının arasına, imlecin olduğu yere eklenir; her resmin kendi açıklaması ve boyutu (küçük / orta / tam) olur. Geniş görünümle not tüm ekranı kaplar. Resimler yakınlaştırılabilir, sürüklenebilir ve tam ekran açılabilir.
+- **Kütüphane:** Konu → Kategori → Not yapısında notlar. Başlık, kalın yazı, madde ve tik atılabilir yapılacaklar. Resimler ve videolar yazının arasına, imlecin olduğu yere eklenir; her birinin kendi açıklaması ve boyutu (küçük / orta / tam) olur. Geniş görünümle not tüm ekranı kaplar. Resimler yakınlaştırılabilir, sürüklenebilir ve tam ekran açılabilir.
 - **Haftalık değerlendirme:** Haftanın sonunda üç kısa soru ve gelecek haftanın odak alanı. Tüm haftalar arşivde saklanır.
 - **Açık ve koyu tema**, tik atınca küçük animasyonlar, gün tamamlanınca konfeti.
 
@@ -31,6 +31,7 @@ Tüm veriler **Belgeler\P-Evo** klasöründe tutulur:
 | `gunluk.md` | Günlük yazıları ve haftalık değerlendirmeler, okunabilir metin olarak |
 | `kutuphane.md` | Kütüphane notları, okunabilir metin olarak |
 | `resimler\` | Notlara eklenen resimler |
+| `videolar\` | Notlara eklenen videolar (mp4, webm, mov) |
 | `yedekler\` | Her gün otomatik alınan yedekler (son 30 gün) |
 
 Her değişiklik anında kaydedilir. Başka bir bilgisayara geçerken **Belgeler\P-Evo** klasörünü kopyalaman yeterli. Bu depoda kişisel veri bulunmaz, sadece programın kaynak kodu var.
@@ -77,7 +78,7 @@ package.json     Bağımlılıklar, komutlar ve derleme ayarları
 - [Electron](https://www.electronjs.org) 33 üzerinde çalışır. Arayüz framework kullanmadan, sade HTML, CSS ve JavaScript ile yazıldı.
 - Arayüz `contextIsolation` ve `sandbox` açık şekilde çalışır. Dosya işlemleri sadece `preload.js` üzerinden ana süreçte yapılır.
 - Veriler önce geçici dosyaya yazılıp sonra yerine taşınır, böylece yazma sırasında oluşabilecek bozulmaların önüne geçilir. Ana dosya okunamazsa en son sağlam yedek otomatik yüklenir.
-- Resimler `pevo-img://` adlı özel bir protokolle, sadece `resimler` klasöründen yüklenir. Büyük resimler otomatik küçültülür.
+- Resimler `pevo-img://`, videolar `pevo-vid://` adlı özel protokollerle, sadece kendi klasörlerinden yüklenir. Büyük resimler otomatik küçültülür; videolar olduğu gibi kopyalanır ve ileri sarma için parça parça (range) okunur.
 
 ## Yazı tipleri
 

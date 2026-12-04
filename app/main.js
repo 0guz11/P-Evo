@@ -1,6 +1,10 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeTheme, protocol, net } = require('electron');
 const { pathToFileURL } = require('url');
-protocol.registerSchemesAsPrivileged([{ scheme: 'pevo-img', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+const { Readable } = require('stream');
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'pevo-img', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: 'pevo-vid', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
+]);
 const fs = require('fs');
 const path = require('path');
 
@@ -33,6 +37,10 @@ const libFile = () => path.join(dataDir(), 'kutuphane.md');
 const backupDir = () => path.join(dataDir(), 'yedekler');
 const imgDir = () => { const d = path.join(dataDir(), 'resimler'); fs.mkdirSync(d, { recursive: true }); return d; };
 const IMG_RE = /^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp)$/;
+const vidDir = () => { const d = path.join(dataDir(), 'videolar'); fs.mkdirSync(d, { recursive: true }); return d; };
+const VID_RE = /^[a-z0-9]{6,40}\.(mp4|webm|mov|m4v)$/;
+const VID_TYPES = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+const newName = (ext) => Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
 
 function writeAtomic(file, text) {
   const tmp = file + '.tmp';
@@ -147,9 +155,29 @@ ipcMain.handle('saveImage', (e, bytes, ext) => {
 });
 ipcMain.handle('deleteImages', (e, names) => {
   for (const n of Array.isArray(names) ? names : []) {
-    if (typeof n === 'string' && IMG_RE.test(n)) { try { fs.unlinkSync(path.join(imgDir(), n)); } catch (err) { /* yoksa sorun değil */ } }
+    if (typeof n !== 'string') continue;
+    const dir = IMG_RE.test(n) ? imgDir() : VID_RE.test(n) ? vidDir() : null;
+    if (dir) { try { fs.unlinkSync(path.join(dir, n)); } catch (err) { /* yoksa sorun değil */ } }
   }
   return true;
+});
+ipcMain.handle('saveVideoPath', async (e, src) => {
+  if (typeof src !== 'string' || !src) throw new Error('Dosya yolu yok');
+  const ext = path.extname(src).slice(1).toLowerCase();
+  if (!VID_TYPES[ext]) throw new Error('type');
+  const st = await fs.promises.stat(src);
+  if (!st.isFile() || st.size > 4 * 1024 * 1024 * 1024) throw new Error('Video çok büyük');
+  const name = newName(ext);
+  await fs.promises.copyFile(src, path.join(vidDir(), name));
+  return name;
+});
+ipcMain.handle('saveVideoBytes', async (e, bytes, ext) => {
+  if (!VID_TYPES[ext]) throw new Error('type');
+  const buf = Buffer.from(bytes);
+  if (!buf.length || buf.length > 300 * 1024 * 1024) throw new Error('Video çok büyük');
+  const name = newName(ext);
+  await fs.promises.writeFile(path.join(vidDir(), name), buf);
+  return name;
 });
 
 ipcMain.handle('openFolder', () => shell.openPath(dataDir()));
@@ -203,6 +231,25 @@ if (!app.requestSingleInstanceLock()) {
       try { name = decodeURIComponent(new URL(req.url).pathname.replace(/^\//, '')); } catch (e) { /* geçersiz */ }
       if (!IMG_RE.test(name)) return new Response('', { status: 404 });
       return net.fetch(pathToFileURL(path.join(imgDir(), name)).toString());
+    });
+    protocol.handle('pevo-vid', async (req) => {
+      let name = '';
+      try { name = decodeURIComponent(new URL(req.url).pathname.replace(/^\//, '')); } catch (e) { /* geçersiz */ }
+      if (!VID_RE.test(name)) return new Response('', { status: 404 });
+      const file = path.join(vidDir(), name);
+      let st;
+      try { st = await fs.promises.stat(file); } catch (e) { return new Response('', { status: 404 }); }
+      const type = VID_TYPES[path.extname(name).slice(1)] || 'application/octet-stream';
+      const size = st.size, range = req.headers.get('range');
+      if (range) {
+        const m = /bytes=(\d*)-(\d*)/.exec(range);
+        let start = 0, end = size - 1;
+        if (m && m[1]) { start = +m[1]; if (m[2]) end = +m[2]; } else if (m && m[2]) { start = Math.max(0, size - +m[2]); }
+        end = Math.min(end, size - 1);
+        if (start > end || start >= size) return new Response('', { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+        return new Response(Readable.toWeb(fs.createReadStream(file, { start, end })), { status: 206, headers: { 'Content-Type': type, 'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes' } });
+      }
+      return new Response(Readable.toWeb(fs.createReadStream(file)), { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(size), 'Accept-Ranges': 'bytes' } });
     });
     createWindow();
   });

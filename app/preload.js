@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('adim', {
   load: () => ipcRenderer.invoke('load'),
@@ -10,5 +10,8 @@ contextBridge.exposeInMainWorld('adim', {
   info: () => ipcRenderer.invoke('info'),
   saveImage: (bytes, ext) => ipcRenderer.invoke('saveImage', bytes, ext),
   deleteImages: (names) => ipcRenderer.invoke('deleteImages', names),
+  pathFor: (file) => { try { return webUtils.getPathForFile(file) || ''; } catch (e) { return ''; } },
+  saveVideoPath: (p) => ipcRenderer.invoke('saveVideoPath', p),
+  saveVideoBytes: (bytes, ext) => ipcRenderer.invoke('saveVideoBytes', bytes, ext),
   setTheme: (t) => ipcRenderer.send('theme', t)
 });

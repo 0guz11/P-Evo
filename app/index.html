@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>P-Evo</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: pevo-img:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: pevo-img:; media-src 'self' pevo-vid:">
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -192,7 +192,9 @@ details{border-top:1px solid rgba(255,255,255,.12);padding:10px 0}summary{cursor
 .tblock{display:block;width:100%;border:0!important;background:transparent!important;padding:0!important;border-radius:0!important;resize:none;overflow:hidden;font:16px/1.7 Inter,system-ui,sans-serif;color:var(--ink);min-height:1.7em;outline:none}
 .iblock{margin:14px 0;cursor:default}.iblock .ibox{position:relative;display:inline-block;max-width:100%}
 .iblock img,.nfig img{display:block;max-width:100%;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;background:var(--soft)}
-.s-s img{width:min(280px,100%)}.s-m img{width:min(560px,100%)}.s-l img{width:100%}
+.s-s img,.s-s video{width:min(280px,100%)}.s-m img,.s-m video{width:min(560px,100%)}.s-l img,.s-l video{width:100%}
+.iblock video,.nfig video{display:block;max-width:100%;border-radius:12px;border:1px solid var(--line);background:#000}
+.iblock.vid .itools{top:8px}
 .itools{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .iblock:hover .itools,.iblock:focus-within .itools{opacity:1;pointer-events:auto}
 .itools .seg{background:rgba(17,19,23,.82);backdrop-filter:blur(6px)}.itools .seg button{color:#E8E6E1;min-height:30px;padding:0 10px;font-size:12px}.itools .seg button[aria-pressed=true]{background:#fff;color:#111317}
@@ -309,7 +311,7 @@ function journalMd(){const L=['# P-Evo — Günlük','','_Son güncelleme: '+new
 function libMd(){const out=['# P-Evo — Kütüphane','','_Son güncelleme: '+new Date().toLocaleString('tr-TR')+'_',''];
   for(const t of L.topics){out.push('## '+t.name,'');const groups=[...t.cats.map(c=>[c.id,c.name]),['','Kategorisiz']];
     for(const[cid,cn]of groups){const ns=L.notes.filter(n=>n.topic===t.id&&(n.cat||'')===cid);if(!ns.length)continue;out.push('### '+cn,'');
-      for(const n of ns){out.push('#### '+(n.title||'Başlıksız not'),'_'+new Date(n.updated||n.created).toLocaleDateString('tr-TR')+'_','',(n.body||'').replace(/\(resim:/g,'(resimler/'),...((n.images||[]).length?['',...n.images.map(x=>'![](resimler/'+x+')')]:[]),'')}}}
+      for(const n of ns){out.push('#### '+(n.title||'Başlıksız not'),'_'+new Date(n.updated||n.created).toLocaleDateString('tr-TR')+'_','',(n.body||'').replace(/\(resim:/g,'(resimler/').replace(/\(video:/g,'(videolar/'),...((n.images||[]).length?['',...n.images.map(x=>'![](resimler/'+x+')')]:[]),'')}}}
   return out.join('\n')}
 function mark(){pending=true;clearTimeout(saveT);setSync('saving');saveT=setTimeout(saveNow,400)}
 async function saveNow(){clearTimeout(saveT);saveT=null;if(!pending)return;if(saving){saveT=setTimeout(saveNow,300);return}pending=false;saving=true;const j=snapshot();
@@ -324,9 +326,9 @@ async function boot(){let o=null,from=null;
   if(from&&from!=='main')setTimeout(()=>toast('Ana veri dosyası okunamadı; en son yedekten geri yüklendi.'),600)}
 function backupModal(){openModal(`<h2>Yedekleme</h2>${A?`<p class="sub" style="font-size:15px;margin:0">Verilerin bu bilgisayarda, şu klasörde duruyor:</p>
   <div class="goal" style="margin:10px 0 14px"><code style="font-size:13px;overflow-wrap:anywhere">${esc(dataDir)}</code></div>
-  <ul class="sub" style="font-size:14px;padding-left:18px;margin:0 0 16px;line-height:1.7"><li><b>p-evo-veriler.json</b>: tüm kayıtların</li><li><b>gunluk.md</b> ve <b>kutuphane.md</b>: günlük yazıların ve Kütüphane notların, Not Defteri ile de okunur</li><li><b>resimler</b>: notlarına eklediğin resimler</li><li><b>yedekler</b>: her gün otomatik yedek, son 30 gün saklanır</li></ul>
+  <ul class="sub" style="font-size:14px;padding-left:18px;margin:0 0 16px;line-height:1.7"><li><b>p-evo-veriler.json</b>: tüm kayıtların</li><li><b>gunluk.md</b> ve <b>kutuphane.md</b>: günlük yazıların ve Kütüphane notların, Not Defteri ile de okunur</li><li><b>resimler</b> ve <b>videolar</b>: notlarına eklediğin resimler ve videolar</li><li><b>yedekler</b>: her gün otomatik yedek, son 30 gün saklanır</li></ul>
   <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn ghost" data-act="openfolder">Klasörü aç</button><button type="button" class="btn ghost" data-act="export">Dışa aktar (yedek dosyası kaydet)</button><button type="button" class="btn ghost" data-act="import">Yedekten geri yükle</button></div>
-  <p class="sub" style="font-size:13px;margin-top:14px">İpucu: Dışa aktardığın dosyayı OneDrive, Google Drive ya da bir USB belleğe koyarsan bilgisayarına bir şey olsa bile verilerin güvende kalır. Resimler dışa aktarılan dosyaya girmez: başka bilgisayara geçerken P-Evo klasörünün tamamını kopyala.</p>`:'<p class="sub" style="font-size:15px">Yedekleme özellikleri masaüstü programında çalışır.</p>'}
+  <p class="sub" style="font-size:13px;margin-top:14px">İpucu: Dışa aktardığın dosyayı OneDrive, Google Drive ya da bir USB belleğe koyarsan bilgisayarına bir şey olsa bile verilerin güvende kalır. Resimler ve videolar dışa aktarılan dosyaya girmez: başka bilgisayara geçerken P-Evo klasörünün tamamını kopyala.</p>`:'<p class="sub" style="font-size:15px">Yedekleme özellikleri masaüstü programında çalışır.</p>'}
   <div class="mrow"><span style="flex:1"></span><button type="button" class="btn" data-act="close">Tamam</button></div>`,()=>closeModal())}
 function doImport(){A.importFile().then(r=>{if(!r)return;if(r.error){toast(r.error);return}let o;try{o=JSON.parse(r.data)}catch(e){toast('Dosya okunamadı');return}
   confirmBox('Yedek geri yüklensin mi?','Mevcut verilerin bu yedekteki verilerle değiştirilecek. Şu anki halin ayrıca yedekler klasörüne kaydedildi.','Geri yükle',()=>{applyData(o);applyTheme();mark();enter=true;lastPct=null;render();toast('Yedek geri yüklendi')})}).catch(()=>toast('Dosya açılamadı'))}
@@ -470,32 +472,34 @@ function gotoDay(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k>TODAY())return;cur=k;la
 const topicOf=id=>L.topics.find(t=>t.id===id);
 const noteOf=id=>L.notes.find(n=>n.id===id);
 const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-const IMG_LINE=/^!\[([^\]]*)\]\(resim:([a-z0-9]{6,40}\.(?:png|jpg|jpeg|gif|webp))(?: &quot;([slm])&quot;)?\)\s*$/;
-const IMG_RAW=/^!\[([^\]]*)\]\(resim:([a-z0-9]{6,40}\.(?:png|jpg|jpeg|gif|webp))(?: "([slm])")?\)\s*$/;
+const IMG_LINE=/^!\[([^\]]*)\]\((resim|video):([a-z0-9]{6,40}\.(?:png|jpg|jpeg|gif|webp|mp4|webm|mov|m4v))(?: &quot;([slm])&quot;)?\)\s*$/;
+const VID_EXT=/\.(mp4|webm|mov|m4v)$/;
+const mediaSrc=(k,n)=>k==='v'?'pevo-vid://v/'+n:'pevo-img://img/'+n;
+const IMG_RAW=/^!\[([^\]]*)\]\((resim|video):([a-z0-9]{6,40}\.(?:png|jpg|jpeg|gif|webp|mp4|webm|mov|m4v))(?: "([slm])")?\)\s*$/;
 let NB=null,lastTA=null;
 function normBlocks(bs){const o=[];for(const b of bs){const l=o[o.length-1];if(b.t==='t'&&l&&l.t==='t')l.v=[l.v,b.v].filter(x=>x!=='').join('\n');else o.push({...b})}
   if(!o.length||o[0].t!=='t')o.unshift({t:'t',v:''});if(o[o.length-1].t!=='t')o.push({t:'t',v:''});
   const r=[];for(const b of o){if(b.t==='i'&&r.length&&r[r.length-1].t==='i')r.push({t:'t',v:''});r.push(b)}return r}
-function parseBlocks(body){const out=[];let buf=[];for(const line of (body||'').split('\n')){const m=line.match(IMG_RAW);if(m){out.push({t:'t',v:buf.join('\n')});buf=[];out.push({t:'i',n:m[2],c:m[1],s:m[3]||'m'})}else buf.push(line)}out.push({t:'t',v:buf.join('\n')});return normBlocks(out)}
+function parseBlocks(body){const out=[];let buf=[];for(const line of (body||'').split('\n')){const m=line.match(IMG_RAW);if(m){out.push({t:'t',v:buf.join('\n')});buf=[];out.push({t:'i',k:m[2]==='video'?'v':'i',n:m[3],c:m[1],s:m[4]||'m'})}else buf.push(line)}out.push({t:'t',v:buf.join('\n')});return normBlocks(out)}
 const capClean=c=>(c||'').replace(/[\]\n\r]/g,' ').slice(0,300);
-const serBlocks=bs=>bs.map(b=>b.t==='t'?b.v:`![${capClean(b.c)}](resim:${b.n}${b.s&&b.s!=='m'?' "'+b.s+'"':''})`).join('\n');
-const tokImgs=b=>[...(b||'').matchAll(/!\[[^\]]*\]\(resim:([a-z0-9]{6,40}\.(?:png|jpg|jpeg|gif|webp))(?: "[slm]")?\)/g)].map(m=>m[1]);
-const noteImgs=n=>[...new Set([...((n&&Array.isArray(n.images))?n.images:[]),...tokImgs(n&&n.body)])].filter(x=>/^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp)$/.test(x));
+const serBlocks=bs=>bs.map(b=>b.t==='t'?b.v:`![${capClean(b.c)}](${b.k==='v'?'video':'resim'}:${b.n}${b.s&&b.s!=='m'?' "'+b.s+'"':''})`).join('\n');
+const tokImgs=b=>[...(b||'').matchAll(/!\[[^\]]*\]\((?:resim|video):([a-z0-9]{6,40}\.(?:png|jpg|jpeg|gif|webp|mp4|webm|mov|m4v))(?: "[slm]")?\)/g)].map(m=>m[1]);
+const noteImgs=n=>[...new Set([...((n&&Array.isArray(n.images))?n.images:[]),...tokImgs(n&&n.body)])].filter(x=>/^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp|mp4|webm|mov|m4v)$/.test(x));
 function mdView(t){return esc(t||'').split('\n').map((x,i)=>{let m;
-  if(m=x.match(IMG_LINE))return`<figure class="nfig s-${m[3]||'m'}"><img src="pevo-img://img/${m[2]}" alt="${m[1]}" loading="lazy" data-act="nimgview" data-n="${m[2]}">${m[1].trim()?`<figcaption>${m[1]}</figcaption>`:''}</figure>`;
+  if(m=x.match(IMG_LINE))return`<figure class="nfig s-${m[4]||'m'}">${m[2]==='video'?`<video src="pevo-vid://v/${m[3]}" controls preload="metadata" playsinline></video>`:`<img src="pevo-img://img/${m[3]}" alt="${m[1]}" loading="lazy" data-act="nimgview" data-n="${m[3]}">`}${m[1].trim()?`<figcaption>${m[1]}</figcaption>`:''}</figure>`;
   if(m=x.match(/^- \[( |x|X)\] ?(.*)$/)){const on=m[1]!==' ';return`<label class="todo${on?' on':''}"><input type="checkbox" data-act="ntodo" data-line="${i}"${on?' checked':''}><span>${inl(m[2])}</span></label>`}
   if(m=x.match(/^- (.*)$/))return`<div class="li">${inl(m[1])}</div>`;
   if(m=x.match(/^## (.*)$/))return`<h4>${inl(m[1])}</h4>`;
   if(m=x.match(/^# (.*)$/))return`<h3>${inl(m[1])}</h3>`;
   return x.trim()?`<p>${inl(x)}</p>`:'<div class="sp"></div>'}).join('')}
 const todoCount=b=>{const a=(b||'').match(/^- \[( |x|X)\]/gm)||[];return[a.filter(x=>/x/i.test(x)).length,a.length]};
-const snip=b=>(b||'').replace(/!\[.*?\]\(resim:[^)]*\)/g,'').replace(/^- \[( |x|X)\] ?/gm,'').replace(/^#+ |\*\*/gm,'').replace(/\n+/g,' · ').slice(0,140);
+const snip=b=>(b||'').replace(/!\[[^\]]*\]\((?:resim|video):[^)]*\)/g,'').replace(/^- \[( |x|X)\] ?/gm,'').replace(/^#+ |\*\*/gm,'').replace(/\n+/g,' · ').slice(0,140);
 function visNotes(){const q=nSearch.trim().toLocaleLowerCase('tr-TR');
   return L.notes.filter(n=>n.topic===lt&&(lc===''||(lc==='_none'?!n.cat:n.cat===lc))&&(!q||((n.title||'')+' '+(n.body||'')).toLocaleLowerCase('tr-TR').includes(q)))
     .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updated||0)-(a.updated||0))}
 function noteListHTML(){const t=topicOf(lt);if(!t)return'';const ns=visNotes();
   if(!ns.length)return`<div class="empty" style="padding:22px">${nSearch?'Aramana uygun not yok.':'Burada henüz not yok.'}<button class="btn acc" data-act="newnote">${I.plus}Yeni not</button></div>`;
-  return ns.map(n=>{const c=t.cats.find(x=>x.id===n.cat),[d,tot]=todoCount(n.body);return`<button class="ncard" style="--c:${col(t.color)}" data-act="opennote" data-id="${esc(n.id)}" aria-pressed="${n.id===ln}"><b>${n.pinned?'<span class="pin" title="Sabitlenmiş">'+sv('<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>',14)+'</span>':''}${esc(n.title||'Başlıksız not')}</b>${snip(n.body)?`<p>${esc(snip(n.body))}</p>`:''}<span class="nmeta"><span>${esc(new Date(n.updated||n.created).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}))}</span>${c?'<span>· '+esc(c.name)+'</span>':''}${tot?`<span>· ${d}/${tot} yapıldı</span>`:''}${noteImgs(n).length?`<span>· ${noteImgs(n).length} resim</span>`:''}</span></button>`}).join('')}
+  return ns.map(n=>{const c=t.cats.find(x=>x.id===n.cat),[d,tot]=todoCount(n.body);return`<button class="ncard" style="--c:${col(t.color)}" data-act="opennote" data-id="${esc(n.id)}" aria-pressed="${n.id===ln}"><b>${n.pinned?'<span class="pin" title="Sabitlenmiş">'+sv('<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>',14)+'</span>':''}${esc(n.title||'Başlıksız not')}</b>${snip(n.body)?`<p>${esc(snip(n.body))}</p>`:''}<span class="nmeta"><span>${esc(new Date(n.updated||n.created).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}))}</span>${c?'<span>· '+esc(c.name)+'</span>':''}${tot?`<span>· ${d}/${tot} yapıldı</span>`:''}${(()=>{const md=noteImgs(n),v=md.filter(x=>VID_EXT.test(x)).length,r=md.length-v;return (r?`<span>· ${r} resim</span>`:'')+(v?`<span>· ${v} video</span>`:'')})()}</span></button>`}).join('')}
 function editorHTML(){const n=noteOf(ln),t=topicOf(lt);
   if(!n||!t||n.topic!==lt)return`<div class="card ned" style="align-items:center;justify-content:center;text-align:center;color:var(--mute)"><b class="disp" style="font-size:18px;color:var(--ink)">Bir not seç</b><span>ya da bu konuda yeni bir not başlat.</span><button class="btn acc" data-act="newnote" style="margin-top:6px">${I.plus}Yeni not</button></div>`;
   const ed=nMode==='edit';
@@ -507,7 +511,7 @@ function editorHTML(){const n=noteOf(ln),t=topicOf(lt);
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="ncat" style="width:auto;min-width:150px;font-size:14px;padding:7px 10px" aria-label="Kategori"><option value="">Kategorisiz</option>${t.cats.map(c=>`<option value="${esc(c.id)}"${c.id===n.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
   <div class="seg" style="flex:none"><button data-act="nmode" data-v="view" aria-pressed="${!ed}">Görüntüle</button><button data-act="nmode" data-v="edit" aria-pressed="${ed}">Düzenle</button></div>
   <span class="sub" style="margin:0 0 0 auto;font-size:12px;white-space:nowrap">${esc(new Date(n.updated||n.created).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}</span></div>
-  ${ed?`<div class="ntools" role="toolbar" aria-label="Biçim"><button data-act="nfmt" data-f="h">Başlık</button><button data-act="nfmt" data-f="b"><b>Kalın</b></button><button data-act="nfmt" data-f="li">• Madde</button><button data-act="nfmt" data-f="todo">☐ Yapılacak</button><button data-act="nimg">${sv('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',15)} Resim</button><input type="file" id="nimgfile" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></div><div class="nblocks" id="nblocks">${(NB=parseBlocks(n.body),blocksHTML())}</div><div class="imghint">Resim, imlecin olduğu yere eklenir: Resim düğmesi, sürükle-bırak ya da Ctrl+V. Resmin üzerine gelince boyut, taşıma ve silme düğmeleri çıkar.</div>`
+  ${ed?`<div class="ntools" role="toolbar" aria-label="Biçim"><button data-act="nfmt" data-f="h">Başlık</button><button data-act="nfmt" data-f="b"><b>Kalın</b></button><button data-act="nfmt" data-f="li">• Madde</button><button data-act="nfmt" data-f="todo">☐ Yapılacak</button><button data-act="nimg">${sv('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',15)} Resim / Video</button><input type="file" id="nimgfile" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" multiple hidden></div><div class="nblocks" id="nblocks">${(NB=parseBlocks(n.body),blocksHTML())}</div><div class="imghint">Resim ve video, imlecin olduğu yere eklenir: Resim / Video düğmesi, sürükle-bırak ya da (resim için) Ctrl+V. Üzerine gelince boyut, taşıma ve silme düğmeleri çıkar.</div>`
      :`<div class="nview" id="nview">${(n.body||'').trim()?mdView(n.body):'<p class="sub">Bu not boş. Yazmak için Düzenle\'ye bas.</p>'}</div>`}</div>`}
 function vLib(){
   if(!topicOf(lt))lt=(L.topics[0]||{}).id||'';const t=topicOf(lt);
@@ -526,7 +530,7 @@ function vLib(){
   if(!noteOf(ln))nWide=false;return head+`<div class="lib${nWide?' wide':''}">${side}${mid}<div id="ned">${editorHTML()}</div></div>`}
 function blocksHTML(){const isItem=x=>x.t==='i'||x.v.trim();return NB.map((b,i)=>{if(b.t==='t')return`<textarea class="tblock" data-b="${i}" rows="1" placeholder="${i===0?'Yazmaya başla…  (# başlık, **kalın**, - madde, - [ ] yapılacak)':'Yazmaya devam et…'}" aria-label="Not metni">${esc(b.v)}</textarea>`;
   const up=NB.slice(0,i).some(isItem),dn=NB.slice(i+1).some(isItem);
-  return`<figure class="iblock s-${b.s||'m'}" data-b="${i}"><div class="ibox"><img src="pevo-img://img/${b.n}" alt="${esc(b.c)}" data-act="nimgview" data-n="${b.n}"><div class="itools"><div class="seg">${[['s','Küçük'],['m','Orta'],['l','Tam']].map(([v,l])=>`<button type="button" data-act="isize" data-b="${i}" data-v="${v}" aria-pressed="${(b.s||'m')===v}">${l}</button>`).join('')}</div><span style="flex:1"></span><button type="button" class="icon-btn" data-act="imove" data-b="${i}" data-d="-1" aria-label="Yukarı taşı" title="Yukarı taşı"${up?'':' disabled'}>${sv('<path d="M12 19V5M5 12l7-7 7 7"/>',16)}</button><button type="button" class="icon-btn" data-act="imove" data-b="${i}" data-d="1" aria-label="Aşağı taşı" title="Aşağı taşı"${dn?'':' disabled'}>${sv('<path d="M12 5v14M5 12l7 7 7-7"/>',16)}</button><button type="button" class="icon-btn" data-act="idel" data-b="${i}" aria-label="Resmi sil" title="Sil">${I.trash}</button></div></div><input type="text" class="icap" data-b="${i}" maxlength="300" placeholder="Resme açıklama ekle…" value="${esc(b.c)}" aria-label="Resim açıklaması"></figure>`}).join('')}
+  return`<figure class="iblock s-${b.s||'m'}${b.k==='v'?' vid':''}" data-b="${i}"><div class="ibox">${b.k==='v'?`<video src="pevo-vid://v/${b.n}" controls preload="metadata" playsinline></video>`:`<img src="pevo-img://img/${b.n}" alt="${esc(b.c)}" data-act="nimgview" data-n="${b.n}">`}<div class="itools"><div class="seg">${[['s','Küçük'],['m','Orta'],['l','Tam']].map(([v,l])=>`<button type="button" data-act="isize" data-b="${i}" data-v="${v}" aria-pressed="${(b.s||'m')===v}">${l}</button>`).join('')}</div><span style="flex:1"></span><button type="button" class="icon-btn" data-act="imove" data-b="${i}" data-d="-1" aria-label="Yukarı taşı" title="Yukarı taşı"${up?'':' disabled'}>${sv('<path d="M12 19V5M5 12l7-7 7 7"/>',16)}</button><button type="button" class="icon-btn" data-act="imove" data-b="${i}" data-d="1" aria-label="Aşağı taşı" title="Aşağı taşı"${dn?'':' disabled'}>${sv('<path d="M12 5v14M5 12l7 7 7-7"/>',16)}</button><button type="button" class="icon-btn" data-act="idel" data-b="${i}" aria-label="${b.k==='v'?'Videoyu':'Resmi'} sil" title="Sil">${I.trash}</button></div></div><input type="text" class="icap" data-b="${i}" maxlength="300" placeholder="${b.k==='v'?'Videoya':'Resme'} açıklama ekle…" value="${esc(b.c)}" aria-label="Resim açıklaması"></figure>`}).join('')}
 const grow=ta=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};
 function afterEd(){$$('.tblock').forEach(grow)}
 function setEd(){const e=$('#ned');if(e){e.innerHTML=editorHTML();afterEd()}}
@@ -534,15 +538,18 @@ function syncBlocks(){const n=noteOf(ln);if(!n||!NB)return;n.body=serBlocks(NB);
 async function prepImage(f){const T={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp'};let ext=T[f.type];if(!ext)throw new Error('type');let blob=f;
   if(ext!=='gif'){try{const bm=await createImageBitmap(f),mx=2000;if(bm.width>mx||bm.height>mx||f.size>2500000){const sc=Math.min(1,mx/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b2=await new Promise(r=>c.toBlob(r,'image/webp',.88));if(b2){blob=b2;ext='webp'}}}catch(e){}}
   return A.saveImage(new Uint8Array(await blob.arrayBuffer()),ext)}
-async function addImages(files,dropB){files=[...files].filter(f=>/^image\//.test(f.type));if(!files.length)return;if(!A||!A.saveImage){toast('Resim ekleme masaüstü programında çalışır');return}
+const isVidFile=f=>/^video\//.test(f.type)||/\.(mp4|webm|mov|m4v)$/i.test(f.name||'');
+async function prepVideo(f){const ext=(/\.(mp4|webm|mov|m4v)$/i.exec(f.name||'')||[])[1];const e2=(ext||({'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'})[f.type]||'').toLowerCase();if(!e2)throw new Error('type');
+  const p=A.pathFor?A.pathFor(f):'';if(p&&A.saveVideoPath)return A.saveVideoPath(p);if(f.size>300*1024*1024)throw new Error('big');return A.saveVideoBytes(new Uint8Array(await f.arrayBuffer()),e2==='m4v'?'m4v':e2)}
+async function addImages(files,dropB){files=[...files].filter(f=>/^image\//.test(f.type)||isVidFile(f));if(!files.length)return;if(!A||!A.saveImage){toast('Resim ve video ekleme masaüstü programında çalışır');return}
   const n=noteOf(ln);if(!n)return;const ae=document.activeElement;if(ae&&ae.classList&&ae.classList.contains('tblock'))lastTA={b:+ae.dataset.b,pos:ae.selectionStart,end:ae.selectionEnd};if(nMode!=='edit'){nMode='edit';lastTA=null}NB=parseBlocks(n.body);
-  const names=[];for(const f of files){try{names.push(await prepImage(f))}catch(e){toast(e&&e.message==='type'?'Bu resim türü desteklenmiyor':'Resim eklenemedi')}}
-  if(!names.length)return;const imgs=names.map(x=>({t:'i',n:x,c:'',s:'m'}));
+  const names=[];if(files.some(isVidFile))toast('Video ekleniyor…');for(const f of files){const v=isVidFile(f);try{names.push({n:v?await prepVideo(f):await prepImage(f),k:v?'v':'i'})}catch(e){toast(e&&e.message==='type'?(v?'Bu video türü desteklenmiyor (mp4, webm, mov olmalı)':'Bu resim türü desteklenmiyor'):e&&e.message==='big'?'Video çok büyük':(v?'Video eklenemedi':'Resim eklenemedi'))}}
+  if(!names.length)return;const imgs=names.map(x=>({t:'i',k:x.k,n:x.n,c:'',s:'m'}));
   if(dropB!=null&&NB[dropB]){if(NB[dropB].t==='i')NB.splice(dropB+1,0,...imgs);else NB.splice(dropB+1,0,...imgs)}
   else if(lastTA&&NB[lastTA.b]&&NB[lastTA.b].t==='t'){const b=NB[lastTA.b],p=Math.max(0,Math.min(lastTA.pos??b.v.length,b.v.length));NB.splice(lastTA.b,1,{t:'t',v:b.v.slice(0,p).replace(/\n$/,'')},...imgs,{t:'t',v:b.v.slice(p).replace(/^\n/,'')})}
   else NB.push(...imgs);
-  NB=normBlocks(NB);syncBlocks();setEd();const i=NB.findIndex(x=>x.t==='i'&&x.n===names[0]);const c=$(`.icap[data-b="${i}"]`);if(c){c.focus();c.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
-  toast(names.length>1?names.length+' resim eklendi':'Resim eklendi, istersen altına açıklama yaz')}
+  NB=normBlocks(NB);syncBlocks();setEd();const i=NB.findIndex(x=>x.t==='i'&&x.n===names[0].n);const c=$(`.icap[data-b="${i}"]`);if(c){c.focus();c.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
+  const nv=names.filter(x=>x.k==='v').length,ni=names.length-nv;toast(names.length>1?[ni?ni+' resim':'',nv?nv+' video':''].filter(Boolean).join(' ve ')+' eklendi':(nv?'Video eklendi':'Resim eklendi')+', istersen altına açıklama yaz')}
 function refreshList(){const l=$('#nlist');if(l)l.innerHTML=noteListHTML()}
 function topicModal(id){const t=id?topicOf(id):{name:'',color:PAL[(L.topics.length+1)%PAL.length]};if(!t)return;
   openModal(`<h2>${id?'Konuyu düzenle':'Yeni konu'}</h2><label class="field">Konu adı<input type="text" name="name" maxlength="40" value="${esc(t.name)}" placeholder="Örn. İngilizce, Kitaplar, Fikirler"></label>
@@ -685,8 +692,8 @@ document.addEventListener('click',e=>{
     case'nimg':{const f=$('#nimgfile');f&&f.click();break}
     case'isize':{const i=+t.dataset.b;if(NB&&NB[i]&&NB[i].t==='i'){NB[i].s=t.dataset.v;syncBlocks();setEd()}break}
     case'imove':{const i=+t.dataset.b,d=+t.dataset.d;if(!NB||!NB[i]||NB[i].t!=='i')break;const img=NB[i],isItem=x=>x.t==='i'||x.v.trim(),arr=NB.slice();let j=i+d;while(j>=0&&j<NB.length&&!isItem(NB[j]))j+=d;if(j<0||j>=NB.length)break;arr.splice(i,1);arr.splice(d<0?j:j,0,img);NB=normBlocks(arr);syncBlocks();setEd();const k=NB.indexOf(NB.find(x=>x===img)||{});const f=$(`.iblock[data-b="${NB.findIndex(x=>x.t==='i'&&x.n===img.n)}"]`);f&&f.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});break}
-    case'idel':{const i=+t.dataset.b;if(!NB||!NB[i]||NB[i].t!=='i')break;const nm=NB[i].n;confirmBox('Resim silinsin mi?','Bu resim ve açıklaması nottan kaldırılacak.','Sil',()=>{const n=noteOf(ln);if(!n)return;NB=parseBlocks(n.body);const k=NB.findIndex(x=>x.t==='i'&&x.n===nm);if(k>=0)NB.splice(k,1);NB=normBlocks(NB);syncBlocks();const used=new Set(L.notes.flatMap(x=>noteImgs(x)));if(!used.has(nm)&&A&&A.deleteImages)A.deleteImages([nm]).catch(()=>{});setEd();toast('Resim silindi')});break}
-    case'nimgview':{const nm=t.dataset.n;if(!/^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp)$/.test(nm||''))break;const n=noteOf(ln);let list=n?parseBlocks(n.body).filter(b=>b.t==='i').map(b=>({n:b.n,c:b.c})):[];let i=list.findIndex(x=>x.n===nm);if(i<0){list=[{n:nm,c:''}];i=0}vOpen(list,i);break}
+    case'idel':{const i=+t.dataset.b;if(!NB||!NB[i]||NB[i].t!=='i')break;const nm=NB[i].n,isV=NB[i].k==='v';confirmBox(isV?'Video silinsin mi?':'Resim silinsin mi?',isV?'Bu video ve açıklaması nottan kaldırılacak.':'Bu resim ve açıklaması nottan kaldırılacak.','Sil',()=>{const n=noteOf(ln);if(!n)return;NB=parseBlocks(n.body);const k=NB.findIndex(x=>x.t==='i'&&x.n===nm);if(k>=0)NB.splice(k,1);NB=normBlocks(NB);syncBlocks();const used=new Set(L.notes.flatMap(x=>noteImgs(x)));if(!used.has(nm)&&A&&A.deleteImages)A.deleteImages([nm]).catch(()=>{});setEd();toast(isV?'Video silindi':'Resim silindi')});break}
+    case'nimgview':{const nm=t.dataset.n;if(!/^[a-z0-9]{6,40}\.(png|jpg|jpeg|gif|webp)$/.test(nm||''))break;const n=noteOf(ln);let list=n?parseBlocks(n.body).filter(b=>b.t==='i'&&b.k!=='v').map(b=>({n:b.n,c:b.c})):[];let i=list.findIndex(x=>x.n===nm);if(i<0){list=[{n:nm,c:''}];i=0}vOpen(list,i);break}
     case'ntodo':{const n=noteOf(ln);if(!n)break;const ls=(n.body||'').split('\n'),i=+t.dataset.line;if(!ls[i])break;ls[i]=/^- \[ \]/.test(ls[i])?ls[i].replace('- [ ]','- [x]'):ls[i].replace(/^- \[[xX]\]/,'- [ ]');n.body=ls.join('\n');touchNote();refreshList();const cb=t.closest('.todo');if(cb){cb.classList.toggle('on',t.checked);if(t.checked)burst(t.getBoundingClientRect(),col((topicOf(lt)||{}).color))}break}
     case'theme':C.theme=t.dataset.v;applyTheme();mark();break;
     case'openfolder':A&&A.openFolder();break;
